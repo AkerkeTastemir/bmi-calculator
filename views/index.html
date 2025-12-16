@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BMI Calculator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>BMI Calculator</h1>
+
+        <!-- Form -->
+        <form id="bmiForm">
+            <input type="number" name="weight" placeholder="Weight (kg)" step="0.1" required>
+            <input type="number" name="height" placeholder="Height (cm)" step="0.1" required>
+            <button type="submit">Calculate BMI</button>
+        </form>
+
+        <!-- Result container -->
+        <div id="result" style="margin-top:20px; font-weight:bold; font-size:1.2em;"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("bmiForm");
+        const resultDiv = document.getElementById("result");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault(); // Prevent page reload
+
+            const weight = parseFloat(form.weight.value);
+            const height = parseFloat(form.height.value);
+
+            // Client-side validation
+            if (!weight || weight <= 0) {
+                resultDiv.textContent = "Please enter a valid weight!";
+                resultDiv.style.color = "red";
+                return;
+            }
+            if (!height || height <= 0) {
+                resultDiv.textContent = "Please enter a valid height!";
+                resultDiv.style.color = "red";
+                return;
+            }
+
+            // Send data to server
+            const response = await fetch("/calculate-bmi", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `weight=${weight}&height=${height}`
+            });
+
+            const text = await response.text();
+
+            // Hide the form
+            form.style.display = "none";
+
+            // Show result
+            resultDiv.textContent = text;
+
+            // Set color based on BMI category
+            if (text.includes("Underweight")) resultDiv.style.color = "blue";
+            else if (text.includes("Normal weight")) resultDiv.style.color = "green";
+            else if (text.includes("Overweight")) resultDiv.style.color = "orange";
+            else if (text.includes("Obesity")) resultDiv.style.color = "red";
+
+            // Center result vertically (optional)
+            resultDiv.style.textAlign = "center";
+        });
+    </script>
+</body>
+</html>
